@@ -1,0 +1,58 @@
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww]in32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+bin/
+obj/
+log/
+logs/
+
+# Visual Studio Code
+.vscode/
+
+# User specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# User specific build configurations
+*.userprefs
+
+*.nupkg
+**/packages/*
+!**/packages/build/
+
+# MSTest / NUnit / XUnit Test Results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.VisualState.xml
+TestResult.xml
+nunit-*.xml
+
+# Linux/Mac Junk
+.DS_Store
+
+# Code coverage results
+*.coverage
+*.coveragexml
+
+# Dotnet CLI
+*.project.json
+*.jfm
+*.launchSettings.json
+
+# Environment Variables and Secrets
+.env
+appsettings.Development.json
+appsettings.local.json
+appsettings.test.json
+secrets.json
