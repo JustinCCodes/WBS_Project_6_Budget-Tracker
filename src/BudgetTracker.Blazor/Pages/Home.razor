@@ -1,0 +1,120 @@
+@page "/"
+@using System.ComponentModel.DataAnnotations
+@using BudgetTracker.Domain.Enums
+@using BudgetTracker.Domain.Services
+@inject TransactionService Service
+@inject TimeProvider Time
+
+<PageTitle>Budget Tracker</PageTitle>
+
+<h1>Budget Tracker</h1>
+
+<div class="card p-3 mb-4">
+    <EditForm Model="@FormModel" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <InputText @bind-Value="FormModel.Description" class="form-control" placeholder="Description" />
+                <ValidationMessage For="@(() => FormModel.Description)" class="text-danger small" />
+            </div>
+
+            <div class="col-md-3">
+                <InputNumber @bind-Value="FormModel.Amount" class="form-control" placeholder="Amount" />
+                <ValidationMessage For="@(() => FormModel.Amount)" class="text-danger small" />
+            </div>
+
+            <div class="col-md-3">
+                <InputSelect @bind-Value="FormModel.Type" class="form-select">
+                    <option value="@TransactionType.Income">Income</option>
+                    <option value="@TransactionType.Expense">Expense</option>
+                </InputSelect>
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Add</button>
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var t in Transactions)
+        {
+            <tr>
+                <td>
+                    <span class="badge @(t.Type == TransactionType.Income ? "bg-success" : "bg-danger")">
+                        @t.Type
+                    </span>
+                </td>
+                <td>@t.Description</td>
+                <td>@t.Amount.ToString("C")</td>
+                <td>@t.Date</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="alert alert-info d-flex justify-content-between">
+    <strong>Net Total:</strong>
+    <span>@NetTotal.ToString("C")</span>
+</div>
+
+@code {
+    private List<Transaction> Transactions = [];
+
+    private TransactionInputModel FormModel = new();
+
+    private decimal NetTotal => Transactions.Sum(t => t.Type == TransactionType.Income ? t.Amount : -t.Amount);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        var today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+
+        var t = new Transaction(
+            Guid.NewGuid(),
+            FormModel.Description,
+            FormModel.Amount,
+            FormModel.Type,
+            Time.GetLocalNow().DateTime,
+            today
+        );
+
+        await Service.AddTransactionAsync(t);
+
+        FormModel = new();
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+        Transactions = await Service.GetTransactionsAsync(today, today);
+    }
+
+    private class TransactionInputModel
+    {
+        [Required(ErrorMessage = "Description is required")]
+        public string Description { get; set; } = "";
+
+        [Required]
+        [Range(0.01, 1000000, ErrorMessage = "Amount must be positive")]
+        public decimal Amount { get; set; }
+
+        public TransactionType Type { get; set; } = TransactionType.Income;
+    }
+}
